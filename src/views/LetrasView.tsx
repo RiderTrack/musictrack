@@ -153,6 +153,14 @@ export function LetrasView({ irA }: { irA: (p: PestannaId) => void }) {
                   <p className="mt-0.5 line-clamp-2 whitespace-pre-wrap text-sm text-neutral-500 dark:text-neutral-400">{l.texto}</p>
                   <div className="mt-1.5 flex items-center gap-2 text-[10px] uppercase tracking-wide text-neutral-400">
                     <span className="font-bold text-acento">{l.genero}</span>
+                    {l.historiaNombre && (
+                      <>
+                        <span aria-hidden="true">·</span>
+                        <span className="truncate font-semibold text-acento" title={`Capítulo ${l.capitulo} de «${l.historiaNombre}»`}>
+                          📖 {l.historiaNombre} · cap {l.capitulo}
+                        </span>
+                      </>
+                    )}
                     <span aria-hidden="true">·</span>
                     <span>{new Date(l.fecha).toLocaleDateString('es-PE', { day: 'numeric', month: 'short' })}</span>
                   </div>
@@ -227,6 +235,11 @@ export function LetrasView({ irA }: { irA: (p: PestannaId) => void }) {
               >
                 {abierta.origen === 'ia' ? 'Creada con IA' : 'Composición propia'}
               </span>
+              {abierta.historiaNombre && (
+                <span className="rounded-full bg-acento/15 px-2 py-0.5 text-acento" title="Saga con memoria — se continúa desde Crear → Saga">
+                  📖 {abierta.historiaNombre} · capítulo {abierta.capitulo}
+                </span>
+              )}
             </div>
             <CuerpoLetra texto={abierta.texto} />
             <p className="text-[10px] uppercase tracking-wide text-neutral-400">

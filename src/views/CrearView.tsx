@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Disc3, FileDown, Gift, PenLine, RefreshCw, Save, Share2, Sparkles, Wand2 } from 'lucide-react'
+import { BookOpen, Disc3, FileDown, Gift, PenLine, RefreshCw, Save, Share2, Sparkles, Wand2 } from 'lucide-react'
 import { leerAjustes, leer, guardar } from '@/core/storage/almacenamiento'
 import { preguntarIA, traducirErrorClaude } from '@/core/ai/claude'
 import { descargarLetraPdf } from '@/core/exportar/pdfLetra'
@@ -8,6 +8,7 @@ import { EmptyState } from '@/components/ui/EmptyState'
 import { CuerpoLetra } from '@/components/ui/CuerpoLetra'
 import { useToast } from '@/components/ui/Toast'
 import { compartir, vibrar, abrirURL, copiarTexto } from '@/core/natives/plataforma'
+import { PanelSaga } from '@/components/saga/PanelSaga'
 import {
   ARTISTAS_REFERENCIA,
   ESTRUCTURAS,
@@ -88,7 +89,19 @@ export function CrearView({ irA }: { irA: (p: PestannaId) => void }) {
   const [generoPropio, setGeneroPropio] = useState<string>(GENEROS_MUSICALES[0])
   const [idiomaPropio, setIdiomaPropio] = useState<string>(IDIOMAS[0])
   const [textoPropio, setTextoPropio] = useState('')
-  const [modo, setModo] = useState<'ia' | 'propia'>('ia')
+  // 📖 v0.25.0 — FASE 21: tercer modo, la SAGA con memoria. El
+  // modo se RECUERDA (como la historia activa): si estabas
+  // continuando tu saga, al volver a Crear la encontrás ahí.
+  const [modo, setModo] = useState<'ia' | 'propia' | 'saga'>(() => {
+    const guardado = leer<string>('modoCrear', '')
+    return guardado === 'propia' || guardado === 'saga' ? guardado : 'ia'
+  })
+  function cambiarModo(m: 'ia' | 'propia' | 'saga') {
+    if (m === modo) return
+    vibrar()
+    setModo(m)
+    guardar('modoCrear', m)
+  }
 
   /** v0.7.0: etiqueta corta del modelo activo («Sonnet 4.5»). */
   const modeloBonito = MODELOS_CLAUDE.find((m) => m.id === modeloIA)?.etiqueta ?? 'Claude'
@@ -283,17 +296,17 @@ export function CrearView({ irA }: { irA: (p: PestannaId) => void }) {
 
   return (
     <div className="space-y-4">
-      {/* Selector de modo (FASE 2) */}
+      {/* Selector de modo (FASE 2 + FASE 21: saga) */}
       <div
         role="tablist"
         aria-label="Modo de creación"
-        className="grid grid-cols-2 gap-1 rounded-2xl border border-neutral-200 bg-neutral-100 p-1 dark:border-neutral-800 dark:bg-neutral-950"
+        className="grid grid-cols-3 gap-1 rounded-2xl border border-neutral-200 bg-neutral-100 p-1 dark:border-neutral-800 dark:bg-neutral-950"
       >
         <button
           type="button"
           role="tab"
           aria-selected={modo === 'ia'}
-          onClick={() => setModo('ia')}
+          onClick={() => cambiarModo('ia')}
           className={`flex h-10 items-center justify-center gap-2 rounded-xl text-sm font-semibold transition-colors ${
             modo === 'ia'
               ? 'bg-white text-acento shadow-sm dark:bg-neutral-800'
@@ -306,7 +319,7 @@ export function CrearView({ irA }: { irA: (p: PestannaId) => void }) {
           type="button"
           role="tab"
           aria-selected={modo === 'propia'}
-          onClick={() => setModo('propia')}
+          onClick={() => cambiarModo('propia')}
           className={`flex h-10 items-center justify-center gap-2 rounded-xl text-sm font-semibold transition-colors ${
             modo === 'propia'
               ? 'bg-white text-acento shadow-sm dark:bg-neutral-800'
@@ -314,6 +327,19 @@ export function CrearView({ irA }: { irA: (p: PestannaId) => void }) {
           }`}
         >
           <PenLine className="h-4 w-4" /> Escribir la mía
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={modo === 'saga'}
+          onClick={() => cambiarModo('saga')}
+          className={`flex h-10 items-center justify-center gap-2 rounded-xl text-sm font-semibold transition-colors ${
+            modo === 'saga'
+              ? 'bg-white text-acento shadow-sm dark:bg-neutral-800'
+              : 'text-neutral-500 hover:text-neutral-800 dark:hover:text-neutral-200'
+          }`}
+        >
+          <BookOpen className="h-4 w-4" /> Saga
         </button>
       </div>
 
@@ -365,6 +391,17 @@ export function CrearView({ irA }: { irA: (p: PestannaId) => void }) {
             </Boton>
           </div>
         </section>
+      ) : modo === 'saga' ? (
+        !ajustes.tokenIA ? (
+          <EmptyState
+            icono={<BookOpen className="h-7 w-7" />}
+            titulo="Las historias también usan tu token"
+            descripcion="Las sagas se escriben con Claude — la memoria de tu historia (personajes y lo que pasó en cada canción) viaja en cada capítulo para que la IA continúe justo donde quedó. Configurá tu token de Claude en Ajustes y volvé. (Para escribir una letra propia no necesitás token: usá «Escribir la mía».)"
+            accion={<Boton onClick={() => irA('ajustes')}>Ir a Ajustes</Boton>}
+          />
+        ) : (
+          <PanelSaga irA={irA} />
+        )
       ) : !ajustes.tokenIA ? (
         <EmptyState
           icono={<Sparkles className="h-7 w-7" />}

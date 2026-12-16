@@ -191,6 +191,12 @@ export interface Letra {
    * se suma al estilo de Suno (que NO acepta nombres — viaja la
    * esencia, no el nombre). */
   artistas?: string
+  /** v0.25.0 — si esta letra es un CAPÍTULO de una saga: a cuál
+   * pertenece y qué capítulo es. La etiqueta viaja con la letra
+   * aunque la saga se borre (la canción sigue siendo tuya). */
+  historiaId?: string
+  historiaNombre?: string
+  capitulo?: number
   fecha: number
 }
 
