@@ -105,10 +105,13 @@ export function ModalNuevaHistoria({ abierto, onCerrar, alCrear }: Props) {
           placeholder={
             'Contame la historia:\n\n«Un repartidor conoce a una chica en un delivery…»\n\nPersonajes, cómo empieza, hacia dónde va. Mientras más clara la premisa, mejor la memoria.'
           }
-          rows={4}
-          maxLength={1200}
-          className="min-h-[96px] w-full resize-y rounded-xl border border-neutral-300 bg-transparent p-3 text-sm outline-none transition-colors placeholder:text-neutral-400 focus:border-acento dark:border-neutral-700"
+          rows={6}
+          maxLength={5000}
+          className="min-h-[120px] w-full resize-y rounded-xl border border-neutral-300 bg-transparent p-3 text-sm leading-relaxed outline-none transition-colors placeholder:text-neutral-400 focus:border-acento dark:border-neutral-700"
         />
+        <p className={`mt-1 text-right text-[10px] ${premisa.length >= 4800 ? 'font-bold text-amber-500' : 'text-neutral-400'}`}>
+          {premisa.length > 0 ? `${premisa.length} / 5000 caracteres` : 'hasta 5000 caracteres — contá la historia completa'}
+        </p>
 
         <div className="grid grid-cols-2 gap-3">
           <label className="block">

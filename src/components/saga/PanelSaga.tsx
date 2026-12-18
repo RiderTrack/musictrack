@@ -463,20 +463,29 @@ export function PanelSaga({ irA }: { irA: (p: PestannaId) => void }) {
         </h3>
         <p className="mb-3 text-[11px] leading-relaxed text-neutral-400">
           La IA lee TODA la memoria de la saga — la biblia y lo que pasó en cada capítulo — y continúa justo donde quedó,
-          con los mismos personajes.
+          con los mismos personajes. Si querés, contá la historia completa de este capítulo: mientras más le digas, más
+          fiel sale la canción.
         </p>
         <textarea
           value={guia}
           onChange={(e) => setGuia(e.target.value)}
           placeholder={
             activa.capitulos.length === 0
-              ? 'Opcional — Ej: que empiecen peleando sin conocerse…'
-              : 'Opcional — Ej: en esta canción ella lo deja y él se va de viaje…'
+              ? 'Opcional — podés contar la historia completa del capítulo: quiénes son, qué pasa, cómo empieza y cómo termina…'
+              : 'Opcional — contá la historia completa de este capítulo: qué pasa, con quién, cómo sigue lo anterior y cómo termina…'
           }
-          rows={2}
-          maxLength={300}
-          className="w-full resize-none rounded-xl border border-neutral-300 bg-transparent p-3 text-sm outline-none transition-colors placeholder:text-neutral-400 focus:border-acento dark:border-neutral-700"
+          rows={6}
+          maxLength={5000}
+          className="w-full resize-y rounded-xl border border-neutral-300 bg-transparent p-3 text-sm leading-relaxed outline-none transition-colors placeholder:text-neutral-400 focus:border-acento dark:border-neutral-700"
         />
+        {/* contador: escribir la historia completa ya es legal */}
+        <p className={`mt-1 text-right text-[10px] ${guia.length >= 4800 ? 'font-bold text-amber-500' : 'text-neutral-400'}`}>
+          {guia.length >= 4400
+            ? `${guia.length} / 5000 caracteres`
+            : guia.length > 0
+              ? `${guia.length} caracteres — seguí contando tranquilo 📝`
+              : 'hasta 5000 caracteres para contar la historia del capítulo'}
+        </p>
 
         {/* Modelo de IA */}
         <div className="mt-3">

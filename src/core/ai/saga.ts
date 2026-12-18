@@ -85,7 +85,13 @@ export function promptCapitulo(h: Historia, guia: string, numero: number): strin
     anteriores,
     '',
     guia.trim()
-      ? `INDICACIÓN PARA ESTE CAPÍTULO: ${guia.trim()}`
+      ? [
+          'INDICACIÓN PARA ESTE CAPÍTULO — la guía del autor:',
+          'Lo que sigue es lo que el autor quiere que pase en ESTA canción. Puede ser una línea o la historia',
+          'completa del capítulo: respetala como la columna vertebral del capítulo (manteniendo la continuidad',
+          'de la saga y el lenguaje cantable, no la repitas palabra por palabra — CONTALA en la letra).',
+          guia.trim(),
+        ].join('\n')
       : 'INDICACIÓN PARA ESTE CAPÍTULO: el siguiente momento narrativo que tenga sentido después de lo anterior.',
     '',
     `Género musical: ${h.genero}`,
