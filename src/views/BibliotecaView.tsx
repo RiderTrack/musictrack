@@ -30,6 +30,7 @@ import { leerAudio, borrarAudio } from '@/core/storage/audio'
 import { agregarCanciones, actualizarCancion, borrarCancion, EVENTO_CANCIONES, guardarCanciones, leerCanciones } from '@/core/storage/canciones'
 import { alternarEnLista, borrarLista, crearLista, EVENTO_LISTAS, leerListas, type ListaReproduccion } from '@/core/storage/listas'
 import { necesitaRespaldo, respaldarCancion, respaldarPendientes } from '@/core/storage/respaldo'
+import { enviarAWintrack } from '@/core/wintrack/paqueteWintrack'
 import {
   actualizarSeparacion,
   borrarSeparacion,
@@ -221,6 +222,9 @@ export function BibliotecaView({ irA }: { irA: (p: PestannaId) => void }) {
 
   // 💾 v0.10.0 — respaldo local de los MP3 de Suno
   const [respaldando, setRespaldando] = useState(false)
+  // 🌉 v0.26.0 — envío a WinTrack (reproductor de la familia)
+  const [enviandoWt, setEnviandoWt] = useState(false)
+  const [ultimaVezWt, setUltimaVezWt] = useState(0)
 
   // 🔎 filtro por título o estilo
   const q = busqueda.trim().toLowerCase()
@@ -371,6 +375,39 @@ export function BibliotecaView({ irA }: { irA: (p: PestannaId) => void }) {
     } finally {
       setRevisandoId(null)
     }
+  }
+
+  // 🌉 v0.26.0 — manda TODAS las canciones con audio local a un
+  // .wintrack.json (Documentos/WinTrack en Android) para importar
+  // en WinTrack: Biblioteca → «Paquete». Toque doble = confirmación.
+  async function enviarAWintrackTodo() {
+    if (enviandoWt) return
+    if (Date.now() - ultimaVezWt < 4000) {
+      setUltimaVezWt(0)
+      setEnviandoWt(true)
+      try {
+        const listas = leerCanciones().filter((c) => c.estado === 'lista' && (c.audioLocal || c.respaldada))
+        const r = await enviarAWintrack(listas.map((c) => c.id))
+        if (r.cuantas === 0) {
+          mostrar('Ninguna canción tiene MP3 local — tocá 💾 Respaldo primero', 'info', 4200)
+        } else if (!r.ok) {
+          mostrar('No se pudo guardar el paquete', 'error', 4000)
+        } else {
+          mostrar(
+            `🌉 ${r.cuantas} canciones listas para WinTrack — ${r.ruta}${r.sinAudio > 0 ? ` (${r.sinAudio} sin MP3 quedaron afuera)` : ''}`,
+            'ok',
+            5200,
+          )
+        }
+      } catch (e) {
+        mostrar(e instanceof Error ? e.message : 'Falló el envío', 'error', 4000)
+      } finally {
+        setEnviandoWt(false)
+      }
+      return
+    }
+    setUltimaVezWt(Date.now())
+    mostrar('Tocá de nuevo para confirmar el envío a WinTrack', 'info', 3200)
   }
 
   function borrar(id: string) {
@@ -1444,6 +1481,16 @@ export function BibliotecaView({ irA }: { irA: (p: PestannaId) => void }) {
           </h3>
           {canciones.length > 0 && (
             <div className="flex shrink-0 items-center gap-3">
+              <button
+                type="button"
+                onClick={() => void enviarAWintrackTodo()}
+                disabled={enviandoWt || respaldando}
+                title="Guarda un .wintrack.json con tus canciones para importar en WinTrack"
+                className="flex items-center gap-1 text-xs font-semibold text-neutral-400 transition-colors hover:text-acento disabled:opacity-50"
+              >
+                <span className={enviandoWt ? 'animate-pulse' : ''}>🌉</span>
+                {enviandoWt ? 'enviando…' : 'a WinTrack'}
+              </button>
               <button
                 type="button"
                 onClick={() => void respaldarTodo()}
